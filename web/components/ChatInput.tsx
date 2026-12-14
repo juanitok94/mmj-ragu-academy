@@ -1,19 +1,32 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, Ref } from "react";
 
 interface ChatInputProps {
   onSubmit: (question: string) => void;
   disabled?: boolean;
   placeholder?: string;
+  /** Optional controlled value, so other parts of the page (like example questions) can fill the box. */
+  value?: string;
+  onChange?: (value: string) => void;
+  inputRef?: Ref<HTMLInputElement>;
 }
 
 export default function ChatInput({
   onSubmit,
   disabled = false,
   placeholder = "Ask about My Morning Jacket...",
+  value: controlledValue,
+  onChange,
+  inputRef,
 }: ChatInputProps) {
-  const [value, setValue] = useState("");
+  const [localValue, setLocalValue] = useState("");
+  const isControlled = controlledValue !== undefined;
+  const value = isControlled ? controlledValue : localValue;
+  const setValue = (next: string) => {
+    if (!isControlled) setLocalValue(next);
+    onChange?.(next);
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -25,63 +38,20 @@ export default function ChatInput({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{ width: "100%" }}
-    >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "row",
-          width: "100%",
-          backgroundColor: "#111111",
-          border: "1px solid #1a3a1a",
-          borderRadius: "4px",
-          padding: "12px 16px",
-          gap: "8px",
-          alignItems: "center",
-        }}
-      >
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder={placeholder}
-          disabled={disabled}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            backgroundColor: "transparent",
-            color: "#00ff41",
-            border: "none",
-            outline: "none",
-            fontSize: "14px",
-            minHeight: "44px",
-          }}
-          aria-label="Ask a question"
-          autoComplete="off"
-          data-chat-input
-        />
-        <button
-          type="submit"
-          disabled={disabled || !value.trim()}
-          style={{
-            flexShrink: 0,
-            padding: "8px 16px",
-            borderRadius: "4px",
-            color: "#00ff41",
-            border: "1px solid #1a3a1a",
-            backgroundColor: "transparent",
-            fontSize: "14px",
-            minHeight: "44px",
-            cursor: disabled || !value.trim() ? "not-allowed" : "pointer",
-            opacity: disabled || !value.trim() ? 0.5 : 1,
-          }}
-        >
-          Ask
-        </button>
-      </div>
-      <style>{`input[data-chat-input]::placeholder { color: rgba(0, 255, 65, 0.4); }`}</style>
+    <form onSubmit={handleSubmit} className="askbox">
+      <input
+        ref={inputRef}
+        type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={placeholder}
+        disabled={disabled}
+        aria-label="Ask about My Morning Jacket"
+        autoComplete="off"
+      />
+      <button type="submit" disabled={disabled || !value.trim()}>
+        Ask →
+      </button>
     </form>
   );
 }

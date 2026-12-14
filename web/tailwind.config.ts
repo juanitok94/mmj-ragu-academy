@@ -13,9 +13,13 @@ export default {
         primary: "var(--primary)",
         accent: "var(--accent)",
         "input-bg": "var(--input-bg)",
+        mint: "var(--mint)",
+        gold: "var(--gold)",
+        pink: "var(--pink)",
+        dim: "var(--dim)",
       },
       fontFamily: {
-        pixel: ["var(--font-press-start)", "monospace"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       animation: {
         blink: "blink 1s step-end infinite",
